@@ -1,0 +1,671 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A practical three-step guide to planning, generating and building a cinematic scroll-scrubbed website with AI, Google Flow, GSAP and ScrollTrigger.">
+  <title>Build a cinematic scroll website — Vibha's ARCT guide</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&amp;family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&amp;family=Playfair+Display:ital,wght@0,600;0,700;1,600&amp;display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cream: #f5f0e8;
+      --paper: #ffffff;
+      --paper-warm: #fbf8f3;
+      --ink: #2d2320;
+      --muted: #7a6b62;
+      --berry: #a8174a;
+      --pink: #f2b8c6;
+      --gingham: #e8a0a0;
+      --sage: #6b8856;
+      --sage-dark: #3d5230;
+      --burgundy: #7a1b1b;
+      --border: #e8dfd3;
+      --shadow: 0 18px 60px rgba(45, 35, 32, .08);
+      --radius: 14px;
+      --display: "Playfair Display", Georgia, serif;
+      --body: "DM Sans", system-ui, sans-serif;
+      --script: "Caveat", cursive;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      overflow-x: clip;
+      color: var(--ink);
+      background: var(--cream);
+      font-family: var(--body);
+      line-height: 1.6;
+    }
+    img { max-width: 100%; display: block; }
+    button, input { font: inherit; }
+    a { color: inherit; }
+    ::selection { background: var(--pink); color: var(--ink); }
+
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      border-bottom: 1px solid rgba(122, 107, 98, .15);
+      background: rgba(245, 240, 232, .93);
+      backdrop-filter: blur(14px);
+    }
+    .nav {
+      width: min(1180px, calc(100% - 40px));
+      min-height: 70px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 8px;
+      text-decoration: none;
+      font-family: var(--display);
+      font-size: 22px;
+      font-weight: 700;
+    }
+    .brand small {
+      color: var(--berry);
+      font-family: var(--script);
+      font-size: 18px;
+      font-weight: 600;
+    }
+    .nav-links { display: flex; align-items: center; gap: 22px; }
+    .nav-links a { color: var(--muted); font-size: 14px; text-decoration: none; }
+    .nav-links a:hover { color: var(--berry); }
+
+    .shell { width: min(1180px, calc(100% - 40px)); margin: 0 auto; }
+    .hero {
+      display: grid;
+      grid-template-columns: 1.02fr .98fr;
+      gap: 56px;
+      align-items: center;
+      min-height: 780px;
+      padding: 86px 0 70px;
+    }
+    .eyebrow {
+      margin: 0 0 22px;
+      color: var(--berry);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+    }
+    h1, h2, h3 { font-family: var(--display); line-height: 1.04; }
+    h1 { max-width: 690px; margin: 0; font-size: clamp(54px, 6.1vw, 88px); letter-spacing: -.045em; }
+    h1 em { color: var(--berry); font-weight: 600; }
+    .hero-copy > p:not(.eyebrow) { max-width: 650px; margin: 26px 0 0; color: var(--muted); font-size: 19px; }
+    .berry-rule { width: 48px; height: 3px; margin: 28px 0; background: var(--berry); }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+    .button {
+      min-height: 48px;
+      padding: 12px 19px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 1px solid var(--ink);
+      border-radius: 999px;
+      color: var(--ink);
+      background: transparent;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform .2s ease, background .2s ease, color .2s ease;
+    }
+    .button:hover { transform: translateY(-2px); }
+    .button.primary { border-color: var(--berry); color: #fff; background: var(--berry); }
+    .button.secondary:hover { color: #fff; background: var(--ink); }
+    .button.small { min-height: 38px; padding: 8px 13px; font-size: 13px; }
+    .hero-note { margin-top: 22px; color: var(--sage-dark); font-family: var(--script); font-size: 25px; transform: rotate(-1.5deg); }
+
+    .hero-visual { position: relative; }
+    .poster {
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--paper);
+      box-shadow: var(--shadow);
+      transform: rotate(1.2deg);
+    }
+    .poster img { aspect-ratio: 16 / 9; object-fit: cover; }
+    .tape {
+      position: absolute;
+      top: -17px;
+      left: 50%;
+      width: 138px;
+      height: 36px;
+      transform: translateX(-50%) rotate(-2deg);
+      background: rgba(242, 184, 198, .62);
+    }
+
+    .section { padding: 96px 0; border-top: 1px solid var(--border); }
+    .section-heading { display: grid; grid-template-columns: 170px 1fr; gap: 40px; align-items: start; margin-bottom: 46px; }
+    .step-kicker { color: var(--berry); font-size: 13px; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; }
+    .section-heading h2 { max-width: 790px; margin: 0; font-size: clamp(43px, 5vw, 68px); letter-spacing: -.035em; }
+    .section-heading p { max-width: 760px; margin: 18px 0 0; color: var(--muted); font-size: 18px; }
+
+    .note {
+      margin: 28px 0;
+      padding: 18px 20px;
+      border-left: 4px solid var(--sage);
+      background: rgba(107, 136, 86, .09);
+    }
+    .note strong { color: var(--sage-dark); }
+    .note.berry { border-color: var(--berry); background: rgba(242, 184, 198, .18); }
+    .note.berry strong { color: var(--berry); }
+
+    .prompt-card {
+      overflow: hidden;
+      margin: 22px 0;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--paper);
+      box-shadow: 0 10px 34px rgba(45, 35, 32, .045);
+    }
+    .prompt-head {
+      min-height: 62px;
+      padding: 13px 16px 13px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--paper-warm);
+    }
+    .prompt-label { min-width: 0; }
+    .prompt-label span { display: block; color: var(--berry); font-size: 11px; font-weight: 600; letter-spacing: .13em; text-transform: uppercase; }
+    .prompt-label strong { display: block; margin-top: 2px; font-size: 16px; }
+    pre {
+      margin: 0;
+      padding: 22px;
+      overflow-x: auto;
+      color: var(--ink);
+      background: var(--paper);
+      font: 14px/1.65 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+
+    .chapter-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+      margin: 38px 0;
+    }
+    .chapter {
+      position: relative;
+      min-height: 150px;
+      padding: 18px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--paper);
+    }
+    .chapter::after { content: "→"; position: absolute; right: -18px; top: 50%; z-index: 2; color: var(--berry); font-size: 24px; }
+    .chapter:last-child::after { display: none; }
+    .chapter b { color: var(--berry); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; }
+    .chapter h3 { margin: 11px 0 7px; font-size: 23px; }
+    .chapter p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.45; }
+
+    .comparison-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px; }
+    .scene-card { overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius); background: var(--paper); }
+    .scene-copy { padding: 20px 20px 22px; }
+    .scene-copy h3 { margin: 0; font-size: 28px; }
+    .scene-copy p { margin: 8px 0 0; color: var(--muted); }
+    .compare {
+      position: relative;
+      overflow: hidden;
+      aspect-ratio: 16 / 9;
+      background: var(--ink);
+    }
+    .compare img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .compare .end { clip-path: inset(0 50% 0 0); }
+    .compare-line { position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; transform: translateX(-1px); background: #fff; box-shadow: 0 0 0 1px rgba(45,35,32,.2); pointer-events: none; }
+    .compare-labels { position: absolute; inset: 14px 14px auto; display: flex; justify-content: space-between; color: #fff; font-size: 10px; font-weight: 600; letter-spacing: .13em; text-shadow: 0 1px 7px rgba(0,0,0,.7); }
+    .compare-range { width: calc(100% - 40px); margin: 16px 20px 2px; accent-color: var(--berry); cursor: ew-resize; }
+
+    details { border-top: 1px solid var(--border); }
+    details:first-of-type { border-top: 0; }
+    summary { padding: 17px 20px; display: flex; align-items: center; justify-content: space-between; gap: 20px; list-style: none; font-weight: 600; cursor: pointer; }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: "+"; color: var(--berry); font-size: 22px; }
+    details[open] summary::after { content: "−"; }
+    .details-body { padding: 0 20px 20px; color: var(--muted); }
+
+    .tool-row { display: flex; flex-wrap: wrap; gap: 10px; margin: 26px 0; }
+    .tool { padding: 8px 12px; border: 1px solid rgba(168, 23, 74, .24); border-radius: 999px; color: var(--berry); background: rgba(242, 184, 198, .16); font-size: 13px; font-weight: 600; }
+
+    .checklist {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      padding: 0;
+      list-style: none;
+    }
+    .checklist label {
+      min-height: 70px;
+      padding: 16px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--paper);
+      cursor: pointer;
+    }
+    .checklist input { width: 19px; height: 19px; flex: 0 0 auto; margin-top: 2px; accent-color: var(--sage); }
+    .checklist label:has(input:checked) { border-color: rgba(107, 136, 86, .45); background: rgba(107, 136, 86, .08); }
+
+    .flowchart-frame { overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); }
+    .flowchart-frame img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+
+    .final-card {
+      margin: 90px 0;
+      padding: clamp(30px, 6vw, 74px);
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 42px;
+      align-items: center;
+      border-radius: var(--radius);
+      color: var(--cream);
+      background: var(--ink);
+    }
+    .final-card h2 { max-width: 720px; margin: 0; font-size: clamp(40px, 5vw, 68px); letter-spacing: -.035em; }
+    .final-card p { max-width: 720px; margin: 18px 0 0; color: rgba(245,240,232,.72); font-size: 17px; }
+    .final-card .button { border-color: var(--pink); color: var(--ink); background: var(--pink); }
+
+    footer { padding: 36px 0 50px; border-top: 1px solid var(--border); color: var(--muted); font-size: 13px; }
+    .footer-row { display: flex; justify-content: space-between; gap: 30px; }
+    .hand { color: var(--berry); font-family: var(--script); font-size: 22px; }
+    .toast {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      z-index: 80;
+      padding: 12px 16px;
+      border-radius: 999px;
+      color: #fff;
+      background: var(--sage-dark);
+      box-shadow: var(--shadow);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity .2s ease, transform .2s ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 900px) {
+      .hero { grid-template-columns: 1fr; min-height: auto; padding-top: 62px; }
+      .hero-visual { max-width: 720px; }
+      .section-heading { grid-template-columns: 1fr; gap: 10px; }
+      .chapter-grid { grid-template-columns: 1fr 1fr; }
+      .chapter::after { display: none; }
+      .final-card { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 680px) {
+      .nav-links a:not(.button) { display: none; }
+      .nav { gap: 10px; }
+      .nav .button { padding-inline: 12px; font-size: 12px; }
+      .shell, .nav { width: min(100% - 26px, 1180px); }
+      .hero { gap: 44px; padding-bottom: 62px; }
+      h1 { max-width: 100%; font-size: 43px; letter-spacing: -.04em; }
+      .comparison-grid, .checklist, .chapter-grid { grid-template-columns: 1fr; }
+      .section { padding: 72px 0; }
+      .prompt-head { align-items: flex-start; }
+      .footer-row { flex-direction: column; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <nav class="nav" aria-label="Guide navigation">
+      <a class="brand" href="#top">vibha.is <small>field notes</small></a>
+      <div class="nav-links">
+        <a href="#plan">Plan</a>
+        <a href="#generate">Generate</a>
+        <a href="#build">Build</a>
+        <button class="button small primary" id="copy-all" type="button">Copy every prompt</button>
+      </div>
+    </nav>
+  </header>
+
+  <main id="top">
+    <div class="shell">
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">The ARCT field guide · three steps</p>
+          <h1>Build a cinematic <em>scroll website</em> with AI.</h1>
+          <div class="berry-rule"></div>
+          <p>This is the practical version of the process behind ARCT: decode a reference, create a sequence of controlled video moments, and turn them into one smooth, reversible website.</p>
+          <div class="hero-actions">
+            <a class="button primary" href="#plan">Start the guide</a>
+            <a class="button secondary" href="https://vibha.is/projects/arct" aria-label="View the planned ARCT project page">View ARCT demo</a>
+          </div>
+          <p class="hero-note">save this page — the prompts are ready to paste ↓</p>
+        </div>
+        <div class="hero-visual">
+          <span class="tape" aria-hidden="true"></span>
+          <figure class="poster">
+            <img src="assets/arct-three-step-flow.png" alt="A three-step diagram: design the scenes, build the scroll, add the magic.">
+          </figure>
+        </div>
+      </section>
+    </div>
+
+    <section class="section" id="plan">
+      <div class="shell">
+        <div class="section-heading">
+          <div class="step-kicker">Step 01 / Plan</div>
+          <div>
+            <h2>Turn the reference into a product story.</h2>
+            <p>Do not begin by copying the page section by section. First identify its interaction grammar—what is pinned, what scrubs, what changes, and why—then map that grammar onto a real landing-page narrative.</p>
+          </div>
+        </div>
+
+        <div class="chapter-grid">
+          <article class="chapter"><b>01 · Hero</b><h3>Shelter</h3><p>The promise: governed agents that feel protected.</p></article>
+          <article class="chapter"><b>02 · Features</b><h3>Artefact</h3><p>The product’s core capability, isolated and inspected.</p></article>
+          <article class="chapter"><b>03 · Product</b><h3>Control Plane</h3><p>A real dashboard showing performance improve.</p></article>
+          <article class="chapter"><b>04 · Proof</b><h3>Trace tunnel</h3><p>Every decision becomes visible and explainable.</p></article>
+          <article class="chapter"><b>05 · Problem</b><h3>NIVA</h3><p>The assistant diagnoses a failed agent run.</p></article>
+        </div>
+
+        <div class="prompt-card" data-prompt>
+          <div class="prompt-head">
+            <div class="prompt-label"><span>Paste into Codex or Claude</span><strong>Project-manager instruction</strong></div>
+            <button class="button small copy" type="button">Copy prompt</button>
+          </div>
+          <pre><code>Create a goal for this project: Build a complete cinematic, scroll-scrubbed SaaS website from the supplied reference recording and generated media. Act as the project manager. Break the work into research, story, asset planning, implementation, performance and QA. Keep a checklist and maintain a handover file containing every decision, media path, completed step and unfinished task. Continue until the site has been tested in the browser on desktop and mobile. Ask only when approval is genuinely required, and do not mark the goal complete while required work remains.</code></pre>
+        </div>
+
+        <div class="prompt-card" data-prompt>
+          <div class="prompt-head">
+            <div class="prompt-label"><span>Paste after adding your reference</span><strong>Reference decoder + product idea</strong></div>
+            <button class="button small copy" type="button">Copy prompt</button>
+          </div>
+          <pre><code>Build an original cinematic launch website for a fictional SaaS product called ARCT, short for Agent Runtime Control + Telemetry. ARCT is a control plane for production AI agents.
+
+Use the attached website and complete screen recording only as interaction references—not as a design to copy. First audit the full forward and reverse experience. Identify the pinned chapters, camera or object movement, scroll timing, media transitions, text choreography, cursor behaviours and UI overlays. Then translate that interaction grammar into five landing-page chapters: a governed shelter hero, a floating runtime-artefact feature scene, a Control Plane product dashboard, a trace tunnel proof section and a NIVA incident-investigator problem section, followed by a return to the opening world.
+
+Keep the visual media full bleed. Layer real semantic HTML product interfaces over it. Use restrained polar art direction, reversible scroll motion, fog transitions and cursor-reactive details. Keep accessibility, reduced-motion behaviour, mobile composition and smooth reverse scrolling in scope. Before coding, return a chapter map with the purpose, visual beat, copy beat, scroll range and transition for every scene.</code></pre>
+        </div>
+
+        <div class="note berry"><strong>Reference tip:</strong> record the entire experience at a steady speed, including cursor interactions and one reverse scroll. Still screenshots hide timing—the thing you are actually trying to decode.</div>
+      </div>
+    </section>
+
+    <section class="section" id="generate">
+      <div class="shell">
+        <div class="section-heading">
+          <div class="step-kicker">Step 02 / Generate</div>
+          <div>
+            <h2>Create a beginning and an ending for every scene.</h2>
+            <p>A reliable cinematic page is not one impossible AI video. It is four or five short, controlled clips with designed overlaps. Generate matching endpoints first, then ask Flow to make only the movement between them.</p>
+          </div>
+        </div>
+
+        <div class="prompt-card" data-prompt>
+          <div class="prompt-head">
+            <div class="prompt-label"><span>Asset planning</span><strong>Divide the page into reversible video chapters</strong></div>
+            <button class="button small copy" type="button">Copy prompt</button>
+          </div>
+          <pre><code>Before writing code, divide this experience into five short, reversible video chapters. For every chapter, give me: (1) an exact first-frame image prompt, (2) an exact last-frame image prompt, (3) one Google Flow first-and-last-frame motion prompt, (4) a negative continuity lock, (5) an approved filename, (6) the recommended duration and active motion window, and (7) the transition into the next scene.
+
+Keep the palette, camera, materials, lighting and object identity consistent across every chapter. Use one continuous shot with linear motion and no cuts. Do not ask Flow to morph unrelated objects or scenes. Hide scene changes with designed fog, blur and bloom transitions in the browser.</code></pre>
+        </div>
+
+        <div class="prompt-card" data-prompt>
+          <div class="prompt-head">
+            <div class="prompt-label"><span>Add before every image prompt</span><strong>Shared visual lock</strong></div>
+            <button class="button small copy" type="button">Copy prompt</button>
+          </div>
+          <pre><code>Use the attached master image as the exact world, material, lighting, lens and colour reference. Original polar-tech art direction, not another brand and not a copy of its model. Cinematic 16:9 desktop composition. Nearly monochrome blue-grey palette, soft overcast light, frosted mineral surfaces, restrained cold-white internal glow, fine airborne snow, subtle volumetric haze, distant low-contrast mountain forms. Camera and subject geometry must remain physically coherent. Leave clean negative space in the corners for HTML typography. No words, letters, numbers, logos, interface, watermark or border inside the image.</code></pre>
+        </div>
+
+        <div class="prompt-card" data-prompt>
+          <div class="prompt-head">
+            <div class="prompt-label"><span>Add after every Flow prompt</span><strong>Negative continuity lock</strong></div>
+            <button class="button small copy" type="button">Copy prompt</button>
+          </div>
+          <pre><code>One continuous shot. Linear motion at constant speed. No cut, dissolve, time jump, speed ramp, camera shake, handheld movement, lens change, object replacement, new object, melting, liquid morph, duplicate geometry, extra panels, text, logo or watermark. Preserve the exact material, proportions, landscape and exposure from the supplied frames.</code></pre>
+        </div>
+
+        <div class="comparison-grid" aria-label="ARCT start and end frame examples">
+          <article class="scene-card">
+            <div class="compare">
+              <img src="assets/shelter-start.jpg" alt="Shelter hero first frame">
+              <img class="end" src="assets/shelter-end.jpg" alt="Shelter hero last frame">
+              <span class="compare-line" aria-hidden="true"></span>
+              <div class="compare-labels"><span>START</span><span>END</span></div>
+            </div>
+            <input class="compare-range" type="range" min="0" max="100" value="50" aria-label="Reveal the shelter end frame">
+            <div class="scene-copy"><h3>01. Hero / Shelter</h3><p>Orbit slightly and separate only the existing upper panels.</p></div>
+            <details>
+              <summary>Show the Google Flow prompt</summary>
+              <div class="details-body"><p class="flow-prompt">The camera performs a slow, mechanically smooth 18-degree orbit to the right with a very small dolly out. At the same time, only the existing upper shelter panels separate radially by a few centimetres, revealing a cold-white inner light. The foreground ridge produces subtle parallax and fine snow drifts laterally. All movement begins immediately and remains linear until the last frame. Add the negative continuity lock.</p><button class="button small copy-flow" type="button">Copy Flow prompt</button></div>
+            </details>
+          </article>
+
+          <article class="scene-card">
+            <div class="compare">
+              <img src="assets/features-start.jpg" alt="Floating artefact first frame">
+              <img class="end" src="assets/features-end.jpg" alt="Floating artefact last frame">
+              <span class="compare-line" aria-hidden="true"></span>
+              <div class="compare-labels"><span>START</span><span>END</span></div>
+            </div>
+            <input class="compare-range" type="range" min="0" max="100" value="50" aria-label="Reveal the artefact end frame">
+            <div class="scene-copy"><h3>02. Features / Artefact</h3><p>Rotate one rigid object while the camera stays locked.</p></div>
+            <details>
+              <summary>Show the Google Flow prompt</summary>
+              <div class="details-body"><p class="flow-prompt">The exact mineral monolith rotates clockwise at constant speed while drifting upward in a straight line. The camera remains locked. A very faint scan light passes once across the surface from left to right; fog moves slowly behind it. The object must remain rigid and retain every edge and cavity. Add the negative continuity lock.</p><button class="button small copy-flow" type="button">Copy Flow prompt</button></div>
+            </details>
+          </article>
+
+          <article class="scene-card">
+            <div class="compare">
+              <img src="assets/product-start.jpg" alt="Broken ring first frame">
+              <img class="end" src="assets/product-end.jpg" alt="Assembled ring last frame">
+              <span class="compare-line" aria-hidden="true"></span>
+              <div class="compare-labels"><span>START</span><span>END</span></div>
+            </div>
+            <input class="compare-range" type="range" min="0" max="100" value="50" aria-label="Reveal the assembled ring end frame">
+            <div class="scene-copy"><h3>03. Product / Control Plane</h3><p>Make the system visibly organise itself as the user scrolls.</p></div>
+            <details>
+              <summary>Show the Google Flow prompt</summary>
+              <div class="details-body"><p class="flow-prompt">Exact top-down locked camera. The six existing arc segments rotate and slide along the circular track at constant speed until they form one complete ring. The centre particles contract into a compact core while the outer rim gradually illuminates clockwise. Rigid mechanical motion, no bouncing and no overshoot. Add the negative continuity lock.</p><button class="button small copy-flow" type="button">Copy Flow prompt</button></div>
+            </details>
+          </article>
+
+          <article class="scene-card">
+            <div class="compare">
+              <img src="assets/assistant-start.jpg" alt="Particle-form assistant first frame">
+              <img class="end" src="assets/assistant-end.jpg" alt="Formed NIVA assistant last frame">
+              <span class="compare-line" aria-hidden="true"></span>
+              <div class="compare-labels"><span>START</span><span>END</span></div>
+            </div>
+            <input class="compare-range" type="range" min="0" max="100" value="50" aria-label="Reveal the formed assistant end frame">
+            <div class="scene-copy"><h3>04. Problem / NIVA</h3><p>Reveal the assistant through particles, then keep the final pose stable.</p></div>
+            <details>
+              <summary>Show the Google Flow prompt</summary>
+              <div class="details-body"><p class="flow-prompt">Locked camera. The existing cold-white particles gather inward at constant speed and resolve into the exact arctic assistant shown in the final frame. Preserve the platform, lighting, silhouette and facial proportions. End with a calm, fully formed pose and no residual camera motion. No walking, waving, facial change or body transformation after formation. Add the negative continuity lock.</p><button class="button small copy-flow" type="button">Copy Flow prompt</button></div>
+            </details>
+          </article>
+        </div>
+
+        <div class="note"><strong>Generation rule:</strong> approve the motion, not novelty. Reject only real defects—cuts, identity drift, new pieces, lens changes or speed ramps. Download the cleanest 1080p version and keep the original master untouched.</div>
+      </div>
+    </section>
+
+    <section class="section" id="build">
+      <div class="shell">
+        <div class="section-heading">
+          <div class="step-kicker">Step 03 / Build</div>
+          <div>
+            <h2>Make scroll control the footage—not fight it.</h2>
+            <p>The page uses ordinary HTML, CSS and JavaScript. GSAP ScrollTrigger supplies the master scroll timeline; the videos are prepared for accurate seeking; product copy and UI remain crisp HTML and SVG above the footage.</p>
+          </div>
+        </div>
+
+        <div class="tool-row" aria-label="The actual ARCT build stack">
+          <span class="tool">HTML</span><span class="tool">CSS</span><span class="tool">JavaScript</span><span class="tool">GSAP</span><span class="tool">ScrollTrigger</span><span class="tool">FFmpeg</span><span class="tool">Inline SVG</span><span class="tool">CSS masks</span>
+        </div>
+
+        <div class="prompt-card" data-prompt>
+          <div class="prompt-head">
+            <div class="prompt-label"><span>Build prompt</span><strong>Prepare the clips and create the master scroll timeline</strong></div>
+            <button class="button small copy" type="button">Copy prompt</button>
+          </div>
+          <pre><code>Find the approved 1080p video clips and copy them into this project's media folder. Preserve the original source files. Inspect their duration, resolution, frame rate and keyframe spacing. Create separate web-scrub MP4 derivatives with a keyframe on every frame using this command, replacing the input and output names as needed:
+
+ffmpeg -i INPUT.mp4 -c:v libx264 -preset medium -crf 18 -g 1 -keyint_min 1 -sc_threshold 0 -pix_fmt yuv420p -movflags +faststart -an OUTPUT-web-scrub.mp4
+
+Build the complete page in plain HTML, CSS and JavaScript using GSAP and the ScrollTrigger plug-in. Create one pinned 100dvh master timeline. Map scroll progress to each video's currentTime; do not play the videos normally. Use Blob URLs when the host does not expose usable byte-range seeking. Give every chapter a deliberate active-motion window followed by enough hold time for the copy and UI to be read.
+
+Crossfade chapters through fog, blur and bloom instead of hard cuts. Keep the logo, copy, dashboard, trace cards and controls as semantic HTML or inline SVG above the videos. Every animation must reverse correctly when scrolling upward. Add loading, mobile and prefers-reduced-motion fallbacks. Test multiple forward and reverse scroll checkpoints in a real browser and fix console errors, missing media, jumping playheads and slow frames before calling the build complete.</code></pre>
+        </div>
+
+        <div class="prompt-card" data-prompt>
+          <div class="prompt-head">
+            <div class="prompt-label"><span>Interaction polish</span><strong>Cursor reveal, animated UI and stacking cards</strong></div>
+            <button class="button small copy" type="button">Copy prompt</button>
+          </div>
+          <pre><code>Polish the final interaction layer. Add a cursor-local video reveal using a second copy of the active video under a feathered radial CSS mask. Let the secondary video advance independently with GSAP while the pointer is present, but never let pointer movement change the master scroll time. Add a visible cursor cue and a coarse-pointer fallback.
+
+Use the 21st.dev Stacking Cards component as a visual and mechanical reference, then adapt the behaviour to the existing GSAP master timeline without adding React or Motion. Before the final assistant explanation, introduce two larger diagnostic cards: a healthy-run comparison and a policy-threshold panel. Animate their inline SVG paths with stroke-dashoffset, opacity and transforms. Let each card remain readable, then scale and offset it into a three-card stack. Make the entire sequence reversible and validate it on desktop and mobile.</code></pre>
+        </div>
+
+        <div class="note berry"><strong>What ARCT actually used:</strong> one <a href="https://21st.dev/@danielpetho/components/stacking-cards">21st.dev Stacking Cards reference</a>. The cursor aperture was custom CSS plus GSAP. ARCT did not use React, Three.js or WebGL—the cinematic depth comes from generated media, layering and timing. For the scroll plumbing, use the official <a href="https://gsap.com/docs/v3/Plugins/ScrollTrigger/">ScrollTrigger documentation</a>.</div>
+
+        <h3 style="font-size:36px;margin:58px 0 20px;">Do not call it done until these pass.</h3>
+        <ul class="checklist" id="qa-list">
+          <li><label><input type="checkbox" value="first"><span>The first frame appears immediately; no blank hero while media loads.</span></label></li>
+          <li><label><input type="checkbox" value="scrub"><span>Fast and slow scrolling both move the playhead without jumps.</span></label></li>
+          <li><label><input type="checkbox" value="reverse"><span>Every chapter, card and SVG animation reverses cleanly.</span></label></li>
+          <li><label><input type="checkbox" value="hold"><span>Important UI stays visible long enough to read before stacking away.</span></label></li>
+          <li><label><input type="checkbox" value="cursor"><span>Cursor motion affects only the reveal—not the master scroll time.</span></label></li>
+          <li><label><input type="checkbox" value="mobile"><span>Mobile and coarse pointers receive a deliberate, stable fallback.</span></label></li>
+          <li><label><input type="checkbox" value="fog"><span>Fog overlaps hide every source-video cut in both directions.</span></label></li>
+          <li><label><input type="checkbox" value="console"><span>The console is clean and repeat visits do not trigger new lag.</span></label></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section" id="cheat-sheet">
+      <div class="shell">
+        <div class="section-heading">
+          <div class="step-kicker">Screenshot / Save</div>
+          <div>
+            <h2>The whole build in one frame.</h2>
+            <p>Use this 16:9 version in your video or save it as the quick visual recap inside your own project brief.</p>
+          </div>
+        </div>
+        <figure class="flowchart-frame">
+          <img src="assets/arct-three-step-flow.png" alt="ARCT three-step website build flowchart in the Vibha brand system.">
+        </figure>
+
+        <div class="final-card">
+          <div>
+            <h2>Your AI does not need my private skill to follow this.</h2>
+            <p>The prompts above contain the public-facing brief, production constraints and QA standard. The private skill stays private while it improves across more builds.</p>
+          </div>
+          <button class="button" id="copy-all-bottom" type="button">Copy the full prompt pack</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="shell footer-row">
+      <span>Built from the ARCT production notes · © Vibha</span>
+      <span class="hand">make it useful, then make it magical</span>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">Copied</div>
+
+  <script>
+    const toast = document.getElementById('toast');
+    let toastTimer;
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 1800);
+    }
+
+    async function copyText(text, message) {
+      try {
+        await navigator.clipboard.writeText(text.trim());
+      } catch (error) {
+        const area = document.createElement('textarea');
+        area.value = text.trim();
+        area.setAttribute('readonly', '');
+        area.style.position = 'fixed';
+        area.style.opacity = '0';
+        document.body.appendChild(area);
+        area.select();
+        document.execCommand('copy');
+        area.remove();
+      }
+      showToast(message);
+    }
+
+    document.querySelectorAll('[data-prompt]').forEach(card => {
+      const button = card.querySelector('.copy');
+      const prompt = card.querySelector('code').textContent;
+      button.addEventListener('click', () => copyText(prompt, 'Prompt copied'));
+    });
+
+    document.querySelectorAll('.copy-flow').forEach(button => {
+      const prompt = button.parentElement.querySelector('.flow-prompt').textContent;
+      button.addEventListener('click', () => copyText(prompt, 'Flow prompt copied'));
+    });
+
+    function copyAllPrompts() {
+      const prompts = [...document.querySelectorAll('[data-prompt] code, .flow-prompt')]
+        .map((node, index) => `PROMPT ${index + 1}\n${node.textContent.trim()}`)
+        .join('\n\n────────────────────────\n\n');
+      copyText(prompts, 'Full prompt pack copied');
+    }
+
+    document.getElementById('copy-all').addEventListener('click', copyAllPrompts);
+    document.getElementById('copy-all-bottom').addEventListener('click', copyAllPrompts);
+
+    document.querySelectorAll('.compare-range').forEach(range => {
+      const compare = range.previousElementSibling;
+      const end = compare.querySelector('.end');
+      const line = compare.querySelector('.compare-line');
+      const update = () => {
+        const value = Number(range.value);
+        end.style.clipPath = `inset(0 ${100 - value}% 0 0)`;
+        line.style.left = `${value}%`;
+      };
+      range.addEventListener('input', update);
+      update();
+    });
+
+    const checks = [...document.querySelectorAll('#qa-list input')];
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem('arct-guide-checklist') || '{}'); } catch (_) {}
+    checks.forEach(check => {
+      check.checked = Boolean(saved[check.value]);
+      check.addEventListener('change', () => {
+        const state = Object.fromEntries(checks.map(item => [item.value, item.checked]));
+        localStorage.setItem('arct-guide-checklist', JSON.stringify(state));
+      });
+    });
+  </script>
+</body>
+</html>
